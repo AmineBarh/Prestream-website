@@ -1,0 +1,614 @@
+<!doctype html>
+<html lang="en" data-type="software" data-radius="soft" data-buttons="solid" data-motion>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prestream: interview answers in your Mac's notch</title>
+<meta name="description" content="Prestream hears your interview call and shows a short answer from your own CV, cover letter, job description and STAR stories. Free for Mac, and it runs on your Mac.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Prestream: interview answers in your Mac's notch">
+<meta property="og:description" content="A free Mac app that shows a short answer from your own documents, in the notch.">
+<meta property="og:image" content="assets/share.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/icon.png" type="image/png">
+<meta name="theme-color" content="#01030a">
+<meta name="site-kind" content="software">
+<meta name="page-type" content="software">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400..800&display=swap">
+<style>
+/* Palette: night #01030A, deep #050B1E, signal #0A84FF (the app icon), glacier #A9CBFF, paper #EEF2FA, fog #8D97AD.
+   One family: Schibsted Grotesk. The one bold idea: the notch's own reading highlight. */
+:root{
+  --night:#01030a; --deep:#050b1e; --signal:#0a84ff; --glacier:#a9cbff; --paper:#eef2fa; --fog:#8d97ad;
+  --line:rgba(150,180,255,.14); --line-strong:rgba(150,180,255,.28); --read:#1e3a68;
+  --wrap:1180px; --gut:clamp(20px,5vw,64px);
+  --f:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--night);color:var(--paper);font-family:var(--f);font-size:17px;line-height:1.6;-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+a{color:inherit}
+img,video,svg{display:block;max-width:100%}
+p,h1,h2,h3,dl,dd,ol{margin:0}
+:focus-visible{outline:2px solid var(--glacier);outline-offset:3px;border-radius:6px}
+.skip-link{position:absolute;left:12px;top:-60px;z-index:50;background:#fff;color:#000;padding:10px 14px;border-radius:8px;font-size:15px;text-decoration:none}
+.skip-link:focus{top:12px}
+.wrap{width:min(100% - 2 * var(--gut), var(--wrap));margin:0 auto}
+
+/* buttons: one pair */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:46px;padding:0 22px;border-radius:10px;font:500 15px/1 var(--f);letter-spacing:-0.005em;text-decoration:none;white-space:nowrap;border:1px solid transparent;cursor:pointer;transition:background-color .18s,border-color .18s,transform .12s}
+.btn:active{transform:translateY(1px)}
+.btn-primary{background:var(--paper);color:var(--night)}
+.btn-primary:hover{background:#fff}
+.btn-secondary{background:rgba(10,132,255,.12);color:var(--paper);border-color:var(--line-strong)}
+.btn-secondary:hover{background:rgba(10,132,255,.24);border-color:rgba(169,203,255,.5)}
+.link{color:var(--glacier);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:4px;text-decoration-color:rgba(169,203,255,.45);transition:text-decoration-color .18s}
+.link:hover{text-decoration-color:var(--glacier)}
+
+/* ================= HERO (the blue wave is kept as it was) ================= */
+.frame{position:relative;height:100vh;height:100svh;min-height:640px;overflow:hidden;background:var(--night);isolation:isolate}
+#wave{position:absolute;left:0;top:0;width:100%;height:100%;z-index:0}
+.fallback-wave{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse 90% 40% at 50% 28%,rgba(10,132,255,.5),rgba(10,132,255,0) 70%),var(--night);display:none}
+.no-gl .fallback-wave{display:block}
+.shade{position:absolute;left:0;right:0;bottom:0;height:58%;z-index:1;pointer-events:none;background:linear-gradient(to bottom,rgba(1,3,10,0),rgba(1,3,10,.78) 48%,var(--night) 100%)}
+.nav{position:fixed;z-index:60;left:0;right:0;top:0;height:64px}
+.nav::before{content:"";position:absolute;inset:0;background:rgba(1,3,10,.74);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--line);opacity:0;transition:opacity .25s;z-index:-1}
+.nav[data-stuck="true"]::before{opacity:1}
+.nav__in{height:100%;display:flex;align-items:center;justify-content:space-between;padding:0 clamp(16px,2.4vw,32px)}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:600;font-size:17px;letter-spacing:-0.01em}
+.brand img{width:28px;height:28px;border-radius:7px}
+.links{display:flex;gap:4px;position:absolute;left:50%;transform:translateX(-50%)}
+.links a{font-size:14px;color:rgba(238,242,250,.82);text-decoration:none;padding:10px 14px;border-radius:8px;transition:color .18s,background .18s}
+.links a:hover{color:#fff;background:rgba(10,132,255,.16)}
+.actions{display:flex;align-items:center;gap:8px;position:relative}
+.nav .btn{height:40px;padding:0 16px;font-size:14px}
+.menu{display:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line-strong);background:transparent;color:#fff;cursor:pointer;align-items:center;justify-content:center}
+.menu svg{width:20px;height:14px}
+.sheet{display:none;position:absolute;top:calc(100% + 10px);right:0;min-width:230px;padding:8px;border-radius:14px;background:rgba(5,11,30,.96);border:1px solid var(--line-strong);box-shadow:0 20px 50px rgba(0,0,0,.6)}
+.nav[data-open="true"] .sheet{display:block}
+.sheet a:not(.btn){display:flex;align-items:center;min-height:44px;padding:0 12px;border-radius:9px;color:var(--paper);text-decoration:none;font-size:16px}
+.sheet a:not(.btn):hover{background:rgba(10,132,255,.16)}
+.sheet .btn{width:100%;margin-top:6px}
+.hero{position:absolute;left:0;right:0;bottom:calc(84px + 3vh);z-index:2;text-align:center;padding:0 20px}
+.hero h1{margin:0 auto;max-width:13.5em;font-size:clamp(36px,4.6vw,68px);line-height:1.04;font-weight:600;letter-spacing:-0.035em;text-wrap:balance}
+.hw{border-radius:.16em;padding:0 .06em;margin:0 -.06em;transition:background-color .16s}
+.hw.on{background:var(--read)}
+.hero p{margin:20px auto 0;max-width:34em;font-size:clamp(16px,1.2vw,18px);line-height:1.55;color:rgba(238,242,250,.66)}
+.cta{display:flex;gap:10px;justify-content:center;margin-top:28px}
+.facts{position:absolute;left:0;right:0;bottom:22px;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:0 clamp(16px,2.4vw,32px);font-size:14px;color:rgba(238,242,250,.6)}
+.facts b{color:var(--paper);font-weight:500}
+.pause{font:inherit;font-size:14px;color:rgba(238,242,250,.7);background:none;border:0;cursor:pointer;padding:12px 0;min-height:44px;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(238,242,250,.3)}
+.pause:hover{color:#fff}
+
+/* ================= PAGE ================= */
+main#top{position:relative;isolation:isolate}
+main#top::before{content:"";position:absolute;inset:-1px 0 0 0;z-index:-1;pointer-events:none;background:
+  radial-gradient(ellipse 50% 520px at 88% 6%,rgba(10,132,255,.12),transparent 72%),
+  radial-gradient(ellipse 46% 560px at 6% 26%,rgba(10,132,255,.09),transparent 72%),
+  radial-gradient(ellipse 52% 560px at 92% 48%,rgba(10,132,255,.09),transparent 72%),
+  radial-gradient(ellipse 48% 560px at 6% 70%,rgba(10,132,255,.09),transparent 72%),
+  radial-gradient(ellipse 52% 520px at 88% 92%,rgba(10,132,255,.09),transparent 72%)}
+main#top > section{padding:128px 0 72px;min-height:100vh;min-height:100svh}
+h2{font-size:clamp(32px,3.6vw,52px);line-height:1.06;font-weight:600;letter-spacing:-0.03em;max-width:15em;text-wrap:balance}
+.intro{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;align-items:end}
+.intro h2{grid-column:1/8}
+.intro p{grid-column:8/13;color:rgba(238,242,250,.7);font-size:17px}
+h3{font-size:19px;line-height:1.3;font-weight:600;letter-spacing:-0.01em}
+
+/* the run: video and a timeline of measured times */
+.runbox{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:44px;align-items:start}
+.film{grid-column:1/9;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:#000;box-shadow:0 40px 120px rgba(10,132,255,.14)}
+.film video{width:100%;height:auto;aspect-ratio:16/9;object-fit:contain;background:#000}
+.timeline{grid-column:9/13;display:grid;gap:0;border-left:2px solid var(--line-strong);margin-left:6px}
+.tl{position:relative;padding:0 0 26px 24px}
+.tl::before{content:"";position:absolute;left:-7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--night);border:2px solid var(--glacier)}
+.tl b{display:block;font-size:22px;font-weight:600;letter-spacing:-0.02em}
+.tl span{font-size:15px;color:var(--fog)}
+.tl.go{padding-bottom:0}
+.tl.go::before{background:var(--signal);border-color:var(--signal)}
+
+/* try it: a Mac's top edge with the notch */
+.try{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:0;align-items:start}
+.try__text{grid-column:1/6}
+.try__text p{margin-top:18px;color:rgba(238,242,250,.7)}
+.qs{list-style:none;margin:32px 0 0;padding:0;border-top:1px solid var(--line)}
+.qs button{width:100%;text-align:left;display:flex;align-items:center;justify-content:space-between;gap:16px;min-height:60px;padding:14px 4px;font:500 17px/1.35 var(--f);color:var(--paper);background:none;border:0;border-bottom:1px solid var(--line);cursor:pointer;transition:color .18s,padding-left .2s}
+.qs button::after{content:"";width:9px;height:9px;border-radius:50%;border:1.5px solid var(--fog);flex:none;transition:background .18s,border-color .18s}
+.qs button:hover{color:#fff;padding-left:10px}
+.qs button[aria-pressed="true"]{color:#fff}
+.qs button[aria-pressed="true"]::after{background:var(--signal);border-color:var(--signal)}
+.mac{grid-column:7/13;position:relative;height:440px;border-radius:18px 18px 0 0;border:1px solid var(--line-strong);border-bottom:0;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(10,132,255,.28),transparent 72%),linear-gradient(#060c22,#01030a 80%);overflow:hidden}
+.mac::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(1,3,10,0),var(--night))}
+.notch{position:absolute;left:50%;top:-1px;transform:translateX(-50%);width:min(500px,88%);background:#000;border-radius:0 0 26px 26px;padding:16px 26px 24px;min-height:190px;box-shadow:0 24px 70px rgba(10,132,255,.32)}
+.notch__status{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:500;color:#8d92a8;margin-bottom:12px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--signal)}
+.notch[data-state="listening"] .dot{background:#34c759}
+.notch[data-state="thinking"] .dot{background:#ff9f0a}
+.notch[data-state="answer"] .dot{background:#4fd1c5}
+.notch__body{font-size:19px;line-height:1.55}
+.w{color:#5d6272;border-radius:6px;padding:0 1px;transition:color .2s}
+.w.read{color:#eceef5}
+.w.now{background:var(--read);color:#fff}
+.q{color:#9a9eb0}
+.spin{display:inline-block;width:13px;height:13px;border:2px solid #ff9f0a;border-top-color:transparent;border-radius:50%;animation:sp .8s linear infinite;vertical-align:-2px;margin-right:6px}
+@keyframes sp{to{transform:rotate(360deg)}}
+
+/* ways to send: tabs + screen */
+.tour{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:48px;align-items:start}
+.tour__tabs{grid-column:1/6;border-top:1px solid var(--line)}
+.tab{display:block;width:100%;text-align:left;font:inherit;color:var(--paper);background:none;border:0;border-bottom:1px solid var(--line);padding:22px 4px 22px 22px;cursor:pointer;position:relative}
+.tab::before{content:"";position:absolute;left:0;top:22px;bottom:22px;width:2px;border-radius:2px;background:transparent;transition:background .2s}
+.tab[aria-selected="true"]::before{background:var(--signal)}
+.tab b{display:block;font-size:20px;font-weight:600;letter-spacing:-0.015em;color:rgba(238,242,250,.6);transition:color .18s}
+.tab:hover b,.tab[aria-selected="true"] b{color:#fff}
+.tab span{display:none;margin-top:8px;font-size:16px;color:rgba(238,242,250,.72)}
+.tab[aria-selected="true"] span{display:block}
+.tour__screen{grid-column:7/13;position:relative;height:470px;border:1px solid var(--line-strong);border-radius:14px;overflow:hidden;background:radial-gradient(ellipse 70% 60% at 50% 0%,rgba(10,132,255,.24),transparent 70%),var(--deep)}
+.tour__screen [role="tabpanel"]{position:absolute;inset:0;display:flex;justify-content:center;padding:28px 28px 0}
+.tour__screen [hidden]{display:none}
+.tour__screen img{width:100%;height:auto;border-radius:10px 10px 0 0;align-self:flex-start}
+.minwin{align-self:flex-start;width:min(480px,100%);background:#f6f6f7;color:#1d1d1f;border-radius:12px;padding:16px 20px;box-shadow:0 24px 60px rgba(0,0,0,.45);font-size:15px}
+.minwin .r{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid #e2e2e6}
+.minwin .r:last-child{border:0}
+.minwin .rad{width:16px;height:16px;border-radius:50%;border:1.5px solid #b9b9c0;flex:none}
+.minwin .rad.on{border:5px solid var(--signal)}
+.minwin .fld{margin-left:auto;background:#fff;border:1px solid #d6d6dc;border-radius:7px;padding:5px 12px;min-width:110px}
+
+/* documents: the file beside the answer, facts linked */
+.pair{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:44px;align-items:stretch}
+.file,.said{border:1px solid var(--line-strong);border-radius:14px;padding:26px 28px}
+.file{grid-column:1/7;background:var(--deep)}
+.said{grid-column:7/13;background:#000}
+.file__name{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--fog);margin-bottom:18px}
+.file__name i{width:14px;height:17px;border:1.5px solid var(--fog);border-radius:3px}
+.file h3{margin-bottom:12px}
+.file p{font-size:16px;line-height:1.7;color:rgba(238,242,250,.8)}
+.file p + p{margin-top:4px}
+.file p em{font-style:normal;color:var(--fog)}
+.said .notch__status{margin-bottom:16px}
+.said p{font-size:19px;line-height:1.6;color:#eceef5}
+mark{background:none;color:inherit;text-decoration:underline;text-decoration-color:rgba(169,203,255,.5);text-decoration-thickness:2px;text-underline-offset:5px;border-radius:4px;transition:background-color .18s,text-decoration-color .18s;cursor:default}
+mark.lit{background:rgba(10,132,255,.28);text-decoration-color:var(--glacier)}
+.kinds{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;margin-top:40px;padding-top:24px;border-top:1px solid var(--line)}
+.kinds dt{font-weight:600;font-size:17px}
+.kinds dd{margin-top:6px;font-size:15px;color:var(--fog);line-height:1.55}
+
+/* privacy */
+.privacy{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:24px;margin-top:44px;align-items:start}
+.diagram{grid-column:1/9;border:1px solid var(--line-strong);border-radius:14px;padding:18px;background:var(--deep)}
+.diagram .flow{stroke-dasharray:6 10;animation:flow 1.4s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-32}}
+.promises{grid-column:9/13;border-top:1px solid var(--line)}
+.promises div{padding:18px 0;border-bottom:1px solid var(--line)}
+.promises dt{font-weight:600}
+.promises dd{margin-top:4px;font-size:15px;color:var(--fog);line-height:1.55}
+
+/* install: a real sequence */
+.steps{list-style:none;padding:0;margin:44px 0 0;border-top:1px solid var(--line)}
+.steps li{display:grid;grid-template-columns:64px minmax(0,4fr) minmax(0,6fr);gap:24px;align-items:start;padding:28px 0;border-bottom:1px solid var(--line)}
+.num{font-size:15px;font-weight:600;color:var(--glacier);padding-top:3px}
+.steps p{margin-top:6px;color:rgba(238,242,250,.7);font-size:16px}
+.cmd{display:flex;gap:10px;align-items:stretch}
+.cmd code{flex:1;min-width:0;display:block;padding:13px 16px;border-radius:10px;background:var(--deep);border:1px solid var(--line-strong);font:14px/1.65 ui-monospace,SFMono-Regular,Menlo,monospace;color:#d8dcf0;white-space:pre-wrap;word-break:break-all}
+.copy{font:500 14px var(--f);color:var(--paper);background:rgba(10,132,255,.12);border:1px solid var(--line-strong);border-radius:10px;padding:0 16px;min-width:78px;min-height:44px;cursor:pointer;transition:background .18s}
+.copy:hover{background:rgba(10,132,255,.26)}
+.req{margin-top:20px;font-size:15px;color:var(--fog)}
+
+/* faq */
+.faq{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 48px;margin-top:44px}
+.faq div{padding:22px 0;border-top:1px solid var(--line)}
+.faq dt{font-weight:600;font-size:18px}
+.faq dd{margin-top:8px;font-size:16px;color:rgba(238,242,250,.72)}
+
+/* footer */
+.closing{padding:120px 0 40px;background:radial-gradient(ellipse 70% 460px at 50% 100%,rgba(10,132,255,.24),transparent 72%)}
+.close-head{display:flex;justify-content:space-between;align-items:flex-end;gap:32px;flex-wrap:wrap}
+.close-head .cta{margin-top:0}
+.cols{display:grid;grid-template-columns:2fr 1fr 1fr;gap:40px;margin-top:96px;padding-top:32px;border-top:1px solid var(--line)}
+.cols h3{font-size:14px;font-weight:500;color:var(--fog);margin-bottom:10px}
+.cols a{display:flex;align-items:center;min-height:36px;color:rgba(238,242,250,.86);text-decoration:none;font-size:16px}
+.cols a:hover{color:#fff}
+.cols .brand{min-height:0}
+.cols p{margin-top:12px;color:var(--fog);font-size:15px;max-width:30ch}
+.legal{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:40px;font-size:14px;color:var(--fog)}
+.legal a{color:var(--fog)}
+
+@media (prefers-reduced-motion: no-preference){
+  @keyframes rise{from{opacity:0;transform:translate3d(0,12px,0)}to{opacity:1;transform:none}}
+  .hero p,.hero .cta,.facts{animation:rise .8s cubic-bezier(.22,1,.36,1) both}
+  .hero p{animation-delay:.15s}.hero .cta{animation-delay:.25s}.facts{animation-delay:.4s}
+}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+@media (max-width:1023px){
+  .links,.nav .actions>.btn{display:none}
+  .menu{display:inline-flex}
+  .intro h2,.intro p,.try__text,.mac,.tour__tabs,.tour__screen,.file,.said,.diagram,.promises{grid-column:1/-1}
+  .intro{gap:16px}
+  .film,.timeline{grid-column:1/-1}
+  .kinds{grid-template-columns:1fr 1fr}
+  .steps li{grid-template-columns:44px minmax(0,1fr)}
+  .steps .cmd{grid-column:2}
+  .faq{grid-template-columns:minmax(0,1fr)}
+  .cols{grid-template-columns:1fr 1fr}.cols>div:first-child{grid-column:1/-1}
+  .mac{height:400px}
+  .tour__screen{height:420px}
+  .facts .f2{display:none}
+}
+@media (max-width:640px){
+  main#top > section{padding:96px 0 56px}
+  .hero{bottom:calc(76px + 2vh)}
+  .hero h1{font-size:36px}
+  .cta{flex-direction:column;align-items:stretch;max-width:320px;margin-left:auto;margin-right:auto}
+  .facts{font-size:13px}.facts .f3{display:none}
+  .kinds{grid-template-columns:minmax(0,1fr)}
+  .mac{height:360px}
+  .notch{width:94%;padding:14px 18px 20px}
+  .notch__body,.said p{font-size:17px}
+  .tour__screen{height:340px}
+  .cmd{flex-direction:column}
+  .cols{grid-template-columns:minmax(0,1fr)}
+  .close-head .cta{width:100%;max-width:none}
+}
+</style>
+</head>
+<body>
+<a class="skip-link" href="#top">Skip to content</a>
+  <header class="nav" id="bar" data-open="false">
+    <div class="nav__in">
+      <a class="brand" href="#home" aria-label="Prestream: home"><img src="assets/icon.png" alt="" width="28" height="28">Prestream</a>
+      <nav class="links" aria-label="Primary">
+        <a href="#run">See it run</a>
+        <a href="#try">Try it</a>
+        <a href="#documents">Documents</a>
+        <a href="#privacy">Privacy</a>
+        <a href="#faq">Questions</a>
+      </nav>
+      <div class="actions">
+        <a class="btn btn-primary" href="#install">Get the app</a>
+        <button class="menu" id="menu-btn" aria-label="Menu" aria-expanded="false" aria-controls="menu-sheet">
+          <svg viewBox="0 0 20 14" aria-hidden="true"><path d="M0 1h20M0 7h20M0 13h20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg>
+        </button>
+        <nav class="sheet" id="menu-sheet" aria-label="Menu">
+          <a href="#run">See it run</a>
+          <a href="#try">Try it</a>
+          <a href="#send">Ways to send</a>
+          <a href="#documents">Documents</a>
+          <a href="#privacy">Privacy</a>
+          <a href="#faq">Questions</a>
+          <a class="btn btn-primary" href="#install">Get the app</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+<div class="frame" id="home">
+  <canvas id="wave" aria-hidden="true"></canvas>
+  <div class="fallback-wave" aria-hidden="true"></div>
+  <div class="shade" aria-hidden="true"></div>
+  <div class="hero">
+    <h1 id="h1">Interview answers in your Mac's notch, from your CV.</h1>
+    <p>Prestream hears the call and shows a short answer built from your CV, STAR stories and the job description. Free, and it runs on your Mac.</p>
+    <div class="cta">
+      <a class="btn btn-primary" href="#install">Get the app</a>
+      <a class="btn btn-secondary" href="#run">Watch the demo</a>
+    </div>
+  </div>
+  <div class="facts">
+    <span class="f1"><b>1.5 s</b> of silence sends the question</span>
+    <span class="f2"><b>About 2 s</b> to the first words</span>
+    <span class="f3">Runs on Ollama, on your Mac</span>
+    <button class="pause" id="wave-pause" aria-pressed="false" aria-label="Pause the background animation">Pause motion</button>
+  </div>
+</div>
+
+<main id="top" tabindex="-1">
+
+<section id="run">
+  <div class="wrap">
+    <div class="intro">
+      <h2>See Prestream answer a real question</h2>
+      <p>A 44-second run of the real app with a sample profile: the intro, the question, then the matching story.</p>
+    </div>
+    <div class="runbox"><div class="film"><video controls preload="metadata" poster="assets/demo-poster.jpg" playsinline aria-label="Prestream demo: the notch reads the intro, hears a question and shows the matching STAR story"><source src="assets/prestream-demo.mp4" type="video/mp4"></video></div>
+    <div class="timeline" role="list" aria-label="What happens after a question">
+      <div class="tl" role="listitem"><b>Question ends</b><span>The interviewer stops talking.</span></div>
+      <div class="tl" role="listitem"><b>1.5 s</b><span>of silence, then it sends.</span></div>
+      <div class="tl" role="listitem"><b>About 2 s</b><span>to the first words, model warm.</span></div>
+      <div class="tl go" role="listitem"><b>You read</b><span>The highlight follows your voice, word by word.</span></div>
+    </div></div>
+  </div>
+</section>
+
+<section id="try">
+  <div class="wrap try">
+    <div class="try__text">
+      <h2>Try the notch with a sample CV</h2>
+      <p>Pick what the interviewer asks. The notch listens, writes, then reads the answer with you, word by word.</p>
+      <ul class="qs" id="sim" aria-label="Pick a question">
+        <li><button data-q="0" aria-pressed="false">Tell me about yourself</button></li>
+        <li><button data-q="1" aria-pressed="true">Tell me about a time something went wrong</button></li>
+        <li><button data-q="2" aria-pressed="false">Why this job?</button></li>
+      </ul>
+    </div>
+    <div class="mac">
+      <div class="notch" id="sim-notch" data-state="answer" aria-live="polite">
+        <div class="notch__status"><span class="dot"></span><span class="st">Answer ready</span></div>
+        <div class="notch__body" id="sim-body"><span class="w read">The nightly sales pipeline took 3 hours and sometimes finished after the morning reports. I profiled each step, found one slow SQL join and rewrote it. It now runs in 40 minutes.</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="send">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Three ways to send a question</h2>
+      <p>Choose one in the app, and change it before any interview. Command K always sends.</p>
+    </div>
+    <div class="tour">
+      <div class="tour__tabs" role="tablist" aria-label="Ways to send a question">
+        <button class="tab" role="tab" id="tab-1" aria-selected="true" aria-controls="panel-1"><b>Stop talking</b><span>After the interviewer speaks, Prestream waits for silence and sends. Your own voice never sends a question.</span></button>
+        <button class="tab" role="tab" id="tab-2" aria-selected="false" aria-controls="panel-2" tabindex="-1"><b>Touch your face</b><span>Hold a hand on your chin, mouth, cheek or ear for half a second. The camera is analysed on your Mac and nothing is saved.</span></button>
+        <button class="tab" role="tab" id="tab-3" aria-selected="false" aria-controls="panel-3" tabindex="-1"><b>Say a word</b><span>Pick a word and say it when the question is done.</span></button>
+      </div>
+      <div class="tour__screen">
+        <div role="tabpanel" id="panel-1" aria-labelledby="tab-1"><img src="assets/window-top.webp" width="1100" height="898" loading="lazy" alt="The Prestream window with Everyone stops talking chosen and a wait of 1.5 seconds"></div>
+        <div role="tabpanel" id="panel-2" aria-labelledby="tab-2" hidden><img src="assets/window-send.webp" width="1100" height="898" loading="lazy" alt="The Prestream window with I touch my face chosen, and its note about the camera"></div>
+        <div role="tabpanel" id="panel-3" aria-labelledby="tab-3" hidden><div class="minwin" role="img" aria-label="Send when choices with I say a word chosen and a field for the word">
+          <div class="r"><span class="rad"></span>Everyone stops talking</div>
+          <div class="r"><span class="rad"></span>I touch my face</div>
+          <div class="r"><span class="rad on"></span>I say a word<span class="fld">send</span></div>
+        </div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="documents">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Every answer comes from your own files</h2>
+      <p>The model reads your whole documents, then tells the story that fits the question. Point at a fact to see where it came from.</p>
+    </div>
+    <div class="pair" id="pair">
+      <div class="file">
+        <div class="file__name"><i aria-hidden="true"></i>STAR stories.md</div>
+        <h3>Story 1: Something went wrong</h3>
+        <p><em>Situation:</em> the <mark data-k="a">nightly sales pipeline took 3 hours</mark> and finished after the morning reports.</p>
+        <p><em>Actions:</em> I <mark data-k="b">profiled each step</mark>, found <mark data-k="c">one slow SQL join</mark> and rewrote it.</p>
+        <p><em>Result:</em> <mark data-k="d">40 minutes</mark>, and no more late reports.</p>
+        <p><em>Good for:</em> a problem, a deadline, pressure.</p>
+      </div>
+      <div class="said">
+        <div class="notch__status"><span class="dot" style="background:#4fd1c5"></span>Answer ready</div>
+        <p>The <mark data-k="a">nightly sales pipeline took 3 hours</mark> and sometimes finished after the morning reports. I <mark data-k="b">profiled each step</mark>, found <mark data-k="c">one slow SQL join</mark> and rewrote it. It now runs in <mark data-k="d">40 minutes</mark>.</p>
+      </div>
+    </div>
+    <dl class="kinds">
+      <div><dt>CV</dt><dd>A file with "CV" in its name is read first.</dd></div>
+      <div><dt>Cover letter</dt><dd>Used for "why this job" questions.</dd></div>
+      <div><dt>Job description</dt><dd>Paste the text or add a PDF.</dd></div>
+      <div><dt>STAR stories</dt><dd>Your true stories. <a class="link" href="https://github.com/AmineBarh/Prestream#your-star-stories">See the format</a></dd></div>
+    </dl>
+  </div>
+</section>
+
+<section id="privacy">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Nothing leaves your Mac</h2>
+      <p>Speech recognition, the model and your documents all run and stay on your Mac.</p>
+    </div>
+    <div class="privacy">
+      <div class="diagram">
+        <svg viewBox="0 0 1100 420" role="img" aria-labelledby="dg-t dg-d">
+          <title id="dg-t">How Prestream keeps your data on your Mac</title>
+          <desc id="dg-d">Call audio, your microphone and an optional camera feed speech recognition and the local model on your Mac. The answer shows in the notch. The internet is not used for answers.</desc>
+          <rect x="20" y="20" width="800" height="380" rx="24" fill="#03081a" stroke="rgba(150,180,255,.28)"/>
+          <text x="48" y="58" font-size="20" fill="#8d97ad" font-family="Schibsted Grotesk, sans-serif">Your Mac</text>
+          <g font-family="Schibsted Grotesk, sans-serif" font-size="20" fill="#eef2fa">
+            <rect x="48" y="86" width="190" height="56" rx="12" fill="#0a1230" stroke="rgba(150,180,255,.28)"/><text x="143" y="121" text-anchor="middle">Call audio</text>
+            <rect x="48" y="170" width="190" height="56" rx="12" fill="#0a1230" stroke="rgba(150,180,255,.28)"/><text x="143" y="205" text-anchor="middle">Microphone</text>
+            <rect x="48" y="254" width="190" height="56" rx="12" fill="#0a1230" stroke="rgba(150,180,255,.28)"/><text x="143" y="289" text-anchor="middle">Camera, if used</text>
+            <rect x="330" y="140" width="210" height="64" rx="12" fill="#0a1230" stroke="#0a84ff"/><text x="435" y="168" text-anchor="middle">Speech</text><text x="435" y="192" text-anchor="middle">recognition</text>
+            <rect x="330" y="262" width="210" height="64" rx="12" fill="#0a1230" stroke="#0a84ff"/><text x="435" y="290" text-anchor="middle">qwen3:8b</text><text x="435" y="314" text-anchor="middle">through Ollama</text>
+            <rect x="610" y="196" width="170" height="64" rx="12" fill="#000" stroke="#0a84ff"/><text x="695" y="224" text-anchor="middle">The notch</text><text x="695" y="248" text-anchor="middle" fill="#8d97ad">your answer</text>
+            <rect x="610" y="296" width="170" height="64" rx="12" fill="#0a1230" stroke="rgba(150,180,255,.28)"/><text x="695" y="324" text-anchor="middle">Your files</text><text x="695" y="348" text-anchor="middle" fill="#8d97ad">CV, STAR</text>
+          </g>
+          <g stroke="#0a84ff" stroke-width="3" fill="none" stroke-linecap="round">
+            <path class="flow" d="M238 114 C 290 114 290 160 330 168"/><path class="flow" d="M238 198 C 290 198 290 180 330 176"/><path class="flow" d="M238 282 C 290 282 290 224 330 196"/>
+            <path class="flow" d="M435 204 L 435 262"/><path class="flow" d="M540 294 C 590 294 590 240 610 232"/><path class="flow" d="M610 328 C 580 328 560 312 540 304"/>
+          </g>
+          <g font-family="Schibsted Grotesk, sans-serif" font-size="20" fill="#6f7891">
+            <rect x="900" y="150" width="170" height="64" rx="12" fill="none" stroke="rgba(255,255,255,.22)" stroke-dasharray="6 8"/><text x="985" y="178" text-anchor="middle">The internet</text><text x="985" y="202" text-anchor="middle">not used</text>
+            <path d="M820 182 H 900" stroke="rgba(255,255,255,.28)" stroke-dasharray="4 8" stroke-width="3"/>
+            <path d="M850 168 l 20 28 M870 168 l -20 28" stroke="#ff453a" stroke-width="4" stroke-linecap="round"/>
+          </g>
+        </svg>
+      </div>
+      <dl class="promises">
+        <div><dt>No account</dt><dd>Nothing to sign up for, and no server to send to.</dd></div>
+        <div><dt>History on your disk</dt><dd>Kept in Application Support. Start a fresh interview to clear it.</dd></div>
+        <div><dt>Camera only if you choose it</dt><dd>Frames are read on your Mac and dropped. No video is saved.</dd></div>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<section id="install">
+  <div class="wrap">
+    <div class="intro">
+      <h2>Set up Prestream in 3 steps</h2>
+      <p>About five minutes, for Apple silicon Macs on macOS 15 or later.</p>
+    </div>
+    <ol class="steps">
+      <li><span class="num">1</span><div><h3>Install the app</h3><p>With Homebrew, or <a class="link" href="https://github.com/AmineBarh/Prestream/releases/latest">download the release</a> and drag it to Applications.</p></div>
+        <div class="cmd"><code id="c1">brew tap AmineBarh/prestream https://github.com/AmineBarh/Prestream
+brew trust AmineBarh/prestream
+brew install --cask prestream</code><button class="copy" data-copy="c1">Copy</button></div></li>
+      <li><span class="num">2</span><div><h3>Get the model</h3><p>Install <a class="link" href="https://ollama.com">Ollama</a>, keep it running, then pull the model.</p></div>
+        <div class="cmd"><code id="c2">ollama pull qwen3:8b</code><button class="copy" data-copy="c2">Copy</button></div></li>
+      <li><span class="num">3</span><div><h3>Add your documents</h3><p>Open Prestream and allow the microphone and speech recognition.</p></div>
+        <p style="margin-top:0;color:rgba(238,242,250,.7)">Add your CV, cover letter and STAR file under Answers. The first time, right-click Prestream and choose Open.</p></li>
+    </ol>
+    <p class="req">16 GB of memory is recommended for the qwen3:8b model.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions people ask</h2>
+    <dl class="faq">
+      <div><dt>Is this cheating?</dt><dd>Prestream is a preparation and practice tool. Some interviews do not allow AI help, so follow the rules of yours.</dd></div>
+      <div><dt>Does my data leave my Mac?</dt><dd>No. Speech recognition, the model and your documents stay on your Mac.</dd></div>
+      <div><dt>Is it RAG?</dt><dd>No. The model reads your whole documents. A story is chosen by matching its topics to the question.</dd></div>
+      <div><dt>Why was my first answer slow?</dt><dd>The model reads your documents the first time, and again when you change them. Later answers start in about 2 seconds. Close heavy apps if your Mac is short of memory.</dd></div>
+      <div><dt>Is the notch hidden when I share my screen?</dt><dd>It is built to stay out of screen sharing, but not every app was tested. Try a practice call before you rely on it.</dd></div>
+      <div><dt>Why does macOS show a warning?</dt><dd>Prestream is not notarized by Apple yet. Right-click it and choose Open, or install it with Homebrew.</dd></div>
+    </dl>
+  </div>
+</section>
+
+</main>
+
+<footer class="closing" id="contact">
+  <div class="wrap">
+    <div class="close-head">
+      <h2>Get Prestream before your next interview</h2>
+      <div class="cta">
+        <a class="btn btn-primary" href="#install">Get the app</a>
+        <a class="btn btn-secondary" href="https://github.com/AmineBarh/Prestream">View on GitHub</a>
+      </div>
+    </div>
+    <div class="cols">
+      <div><a class="brand" href="#home"><img src="assets/icon.png" alt="" width="28" height="28">Prestream</a><p>A free interview copilot for Mac that runs on your Mac.</p></div>
+      <div><h3>Product</h3><a href="#run">See it run</a><a href="#send">Ways to send</a><a href="#documents">Documents</a><a href="#install">Install</a></div>
+      <div><h3>Project</h3><a href="https://github.com/AmineBarh/Prestream/releases">Releases</a><a href="https://github.com/AmineBarh/Prestream/issues">Report an issue</a><a href="https://github.com/AmineBarh/Prestream/blob/main/LICENSE">License</a></div>
+    </div>
+    <div class="legal"><span>Prestream, 2026</span><span>Product names and logos are trademarks of their owners.</span></div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  /* menu and the nav ground */
+  var bar=document.getElementById('bar'), btn=document.getElementById('menu-btn');
+  function set(o){ bar.dataset.open=o?'true':'false'; btn.setAttribute('aria-expanded',o?'true':'false'); btn.setAttribute('aria-label',o?'Close menu':'Menu'); }
+  set(false);
+  btn.addEventListener('click',function(e){ e.stopPropagation(); set(bar.dataset.open!=='true'); });
+  document.addEventListener('click',function(e){ if(!bar.contains(e.target)) set(false); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') set(false); });
+  bar.querySelectorAll('a').forEach(function(a){ a.addEventListener('click',function(){ set(false); }); });
+  function stuck(){ bar.dataset.stuck=(window.scrollY>40)?'true':'false'; }
+  stuck(); window.addEventListener('scroll',stuck,{passive:true});
+
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* the one page-load moment: the notch's reading highlight moves across the headline once */
+  var h1=document.getElementById('h1');
+  if(h1){
+    var txt=h1.textContent; h1.textContent=''; var ws=[];
+    txt.split(' ').forEach(function(w,i){ var s=document.createElement('span'); s.className='hw'; s.textContent=w; h1.appendChild(s); h1.appendChild(document.createTextNode(' ')); ws.push(s); });
+    if(!reduce){ var i=0; setTimeout(function step(){ if(i>0) ws[i-1].classList.remove('on'); if(i<ws.length){ ws[i].classList.add('on'); i++; setTimeout(step,230); } },700); }
+  }
+
+  /* try it: the notch listens, writes, then reads */
+  function words(el,text){ el.innerHTML=''; var out=[]; text.split(' ').forEach(function(w){ var s=document.createElement('span'); s.className='w'; s.textContent=w; el.appendChild(s); el.appendChild(document.createTextNode(' ')); out.push(s); }); return out; }
+  function status(n,state,label){ n.dataset.state=state; n.querySelector('.st').innerHTML=label; }
+  var sim=document.getElementById('sim'), sn=document.getElementById('sim-notch'), sb=document.getElementById('sim-body');
+  var Q=[
+    {q:"Tell me about yourself.", a:"I'm finishing a master's in data science. I spent six months at Northfield Analytics rebuilding a nightly sales pipeline from three hours to forty minutes, then built a parcel API at Harbor Logistics."},
+    {q:"Tell me about a time something went wrong.", a:"The nightly sales pipeline took 3 hours and sometimes finished after the morning reports. I profiled each step, found one slow SQL join and rewrote it. It now runs in 40 minutes."},
+    {q:"Why this job?", a:"Your stores use these dashboards every day, and I want my pipelines used, not just delivered. At Northfield I saw how a faster pipeline changes a whole team's morning."}
+  ];
+  var token=0, chips=sim.querySelectorAll('button');
+  function run(i){
+    var my=++token; chips.forEach(function(c,k){ c.setAttribute('aria-pressed',k===i?'true':'false'); });
+    function alive(){ return my===token; }
+    status(sn,'listening','Listening'); sb.innerHTML='<span class="q"></span>';
+    var qs=sb.firstChild, qw=Q[i].q.split(' '), k=0;
+    (function say(){ if(!alive())return; if(k<qw.length){ qs.textContent=(k?qs.textContent+' ':'')+qw[k]; k++; setTimeout(say,reduce?0:200); }
+      else setTimeout(function(){ if(!alive())return;
+        status(sn,'thinking','<span class="spin"></span>Writing your answer'); sb.innerHTML='<span class="q">“'+Q[i].q+'”</span>';
+        setTimeout(function(){ if(!alive())return;
+          var ws=words(sb,Q[i].a); status(sn,'answer','Answer ready');
+          if(reduce){ ws.forEach(function(w){ w.className='w read'; }); return; }
+          var j=0; (function step(){ if(!alive())return; if(j>0) ws[j-1].className='w read'; if(j<ws.length){ ws[j].className='w now'; j++; setTimeout(step,190);} })();
+        }, reduce?0:2000);
+      }, reduce?0:1500); })();
+  }
+  chips.forEach(function(c,i){ c.addEventListener('click',function(){ run(i); }); });
+
+  /* documents: point at a fact, both copies light up */
+  var pair=document.getElementById('pair');
+  function lit(k,on){ pair.querySelectorAll('mark[data-k="'+k+'"]').forEach(function(m){ m.classList.toggle('lit',on); }); }
+  pair.querySelectorAll('mark').forEach(function(m){ m.tabIndex=0;
+    m.addEventListener('mouseenter',function(){ lit(m.dataset.k,true); }); m.addEventListener('mouseleave',function(){ lit(m.dataset.k,false); });
+    m.addEventListener('focus',function(){ lit(m.dataset.k,true); }); m.addEventListener('blur',function(){ lit(m.dataset.k,false); }); });
+
+  /* tabs: click only */
+  var tabs=Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function show(i){ tabs.forEach(function(t,k){ var on=k===i; t.setAttribute('aria-selected',on?'true':'false'); t.tabIndex=on?0:-1; document.getElementById(t.getAttribute('aria-controls')).hidden=!on; }); }
+  tabs.forEach(function(t,i){ t.addEventListener('click',function(){ show(i); });
+    t.addEventListener('keydown',function(e){ var n=tabs.length,k=e.key; if(k==='ArrowDown'||k==='ArrowRight'){ e.preventDefault(); show((i+1)%n); tabs[(i+1)%n].focus(); } if(k==='ArrowUp'||k==='ArrowLeft'){ e.preventDefault(); show((i+n-1)%n); tabs[(i+n-1)%n].focus(); } }); });
+
+  /* copy buttons */
+  document.querySelectorAll('.copy').forEach(function(b){ b.addEventListener('click',function(){
+    var t=document.getElementById(b.dataset.copy).textContent;
+    (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){ b.textContent='Copied'; setTimeout(function(){ b.textContent='Copy'; },1600); }).catch(function(){ b.textContent='Select it'; });
+  }); });
+})();
+
+/* ---- the hero wave: tens of thousands of grains lit as one folded sheet (WebGL points) ---- */
+(function(){
+  var cv=document.getElementById('wave'), frame=document.getElementById('home'), btn=document.getElementById('wave-pause');
+  var reduce=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var gl=cv.getContext('webgl',{antialias:false,alpha:false,premultipliedAlpha:false});
+  if(!gl){ document.documentElement.classList.add('no-gl'); cv.style.display='none'; if(btn)btn.style.display='none'; return; }
+  var VS='attribute vec3 a;uniform float t;uniform vec2 r;uniform float dpr;varying float vi;'
+   +'void main(){'
+   +'if(a.z>.992){gl_Position=vec4(a.x,a.y*.92+.08,.5,1.);gl_PointSize=1.1*dpr;vi=.5*(.55+.45*sin(t*1.4+a.x*53.+a.y*31.));return;}'
+   +'float s=a.x*3.9;float v=a.y;'
+   +'float cy=.55*sin(s*.85+t*.45)+.22*sin(s*1.8-t*.3);'
+   +'float dcy=.55*.85*cos(s*.85+t*.45)+.22*1.8*cos(s*1.8-t*.3);'
+   +'float phi=1.35*sin(s*.7+t*.33)+.75*sin(s*1.6-t*.24)+.35;'
+   +'float w=1.25+.3*sin(s*1.25+t*.2);'
+   +'vec3 side=vec3(0.,sin(phi),cos(phi));'
+   +'vec3 P=vec3(s,cy+v*w*side.y*.85,v*w*side.z);'
+   +'vec3 T=normalize(vec3(1.,dcy,0.));vec3 N=normalize(cross(T,side));'
+   +'vec3 L=normalize(vec3(-.4,.75,.55));float d=abs(dot(N,L));'
+   +'float edge=1.-smoothstep(.5,1.,abs(v));'
+   +'vi=(.18+.82*pow(d,.8))*(.25+.75*edge);'
+   +'float cx=cos(-.38),sx=sin(-.38);vec3 q=vec3(P.x,P.y*cx-P.z*sx,P.y*sx+P.z*cx);float z=q.z+4.6;'
+   +'float asp=r.x/r.y;gl_Position=vec4(q.x/(z*.4*asp),q.y/(z*.4)+.42,.5,1.);'
+   +'gl_PointSize=max(1.,(1.5+a.z*1.2)*dpr*min(r.x/1100.,1.6));}';
+  var FS='precision mediump float;varying float vi;void main(){vec2 c=gl_PointCoord-.5;float k=smoothstep(.5,.1,length(c));vec3 col=mix(vec3(.02,.2,.95),vec3(.7,.87,1.),pow(clamp(vi,0.,1.),1.5));gl_FragColor=vec4(col,k*min(vi,.8)*.2);}';
+  function sh(type,src){var s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);return s;}
+  var pr=gl.createProgram();gl.attachShader(pr,sh(gl.VERTEX_SHADER,VS));gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,FS));gl.linkProgram(pr);
+  if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){ document.documentElement.classList.add('no-gl'); cv.style.display='none'; return; }
+  gl.useProgram(pr);
+  var N=(window.innerWidth<700)?260000:600000, data=new Float32Array(N*3);
+  for(var i=0;i<N;i++){ data[i*3]=Math.random()*2-1; data[i*3+1]=Math.random()*2-1; data[i*3+2]=Math.random(); }
+  var buf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,buf);gl.bufferData(gl.ARRAY_BUFFER,data,gl.STATIC_DRAW);
+  var loc=gl.getAttribLocation(pr,'a');gl.enableVertexAttribArray(loc);gl.vertexAttribPointer(loc,3,gl.FLOAT,false,0,0);
+  var uT=gl.getUniformLocation(pr,'t'),uR=gl.getUniformLocation(pr,'r'),uD=gl.getUniformLocation(pr,'dpr');
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE);gl.clearColor(.004,.012,.04,1);
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  function size(){ var w=cv.clientWidth,h=cv.clientHeight; cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr); gl.viewport(0,0,cv.width,cv.height); }
+  size(); window.addEventListener('resize',size);
+  var paused=reduce, vis=true, t0=performance.now(), tt=reduce?7:0, last=t0;
+  function draw(){ gl.clear(gl.COLOR_BUFFER_BIT); gl.uniform1f(uT,tt); gl.uniform2f(uR,cv.width,cv.height); gl.uniform1f(uD,dpr); gl.drawArrays(gl.POINTS,0,N); }
+  function loop(now){ if(!paused&&vis){ tt+=(now-last)/1000; draw(); } last=now; requestAnimationFrame(loop); }
+  draw(); requestAnimationFrame(loop);
+  if('IntersectionObserver' in window){ new IntersectionObserver(function(e){ vis=e[0].isIntersecting; }).observe(frame); }
+  if(btn){
+    if(reduce){ btn.setAttribute('aria-pressed','true'); btn.textContent='Play motion'; btn.setAttribute('aria-label','Play the background animation'); }
+    btn.addEventListener('click',function(){ paused=!paused; btn.setAttribute('aria-pressed',paused?'true':'false'); btn.textContent=paused?'Play motion':'Pause motion'; btn.setAttribute('aria-label',paused?'Play the background animation':'Pause the background animation'); });
+  }
+})();
+
+</script>
+</body>
+</html>
